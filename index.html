@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#111111" />
+  <title>ZipRide</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- LOGIN -->
+    <section id="screen-login" class="screen active">
+      <div class="login-hero">
+        <div class="logo">Zip<span>Ride</span></div>
+        <p class="tagline">Beat the traffic. Bike taxis, autos &amp; cabs in minutes.</p>
+      </div>
+      <div class="login-card">
+        <div id="login-step-phone">
+          <label class="field-label">Enter your mobile number</label>
+          <div class="phone-input">
+            <span>+91</span>
+            <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="98765 43210" />
+          </div>
+          <input id="name" class="text-input" type="text" placeholder="Your name" maxlength="30" />
+          <button id="btn-send-otp" class="btn primary" disabled>Get OTP</button>
+        </div>
+        <div id="login-step-otp" class="hidden">
+          <label class="field-label">Enter the 4-digit OTP sent to <b id="otp-phone"></b></label>
+          <div class="otp-boxes">
+            <input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" />
+            <input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" />
+          </div>
+          <p class="hint">Demo OTP: <b id="demo-otp"></b></p>
+          <p id="otp-error" class="error hidden">Incorrect OTP, try again.</p>
+          <button id="btn-verify" class="btn primary">Verify &amp; Continue</button>
+          <button id="btn-change-number" class="btn link">Change number</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN (map + sheets) -->
+    <section id="screen-main" class="screen">
+      <div id="map"></div>
+
+      <header class="topbar">
+        <button id="btn-menu" class="icon-btn" aria-label="Menu">☰</button>
+        <div id="mode-pill" class="mode-pill">Rider</div>
+        <button id="btn-locate" class="icon-btn" aria-label="Recenter">◎</button>
+      </header>
+
+      <!-- Rider: home -->
+      <div id="sheet-home" class="sheet">
+        <div class="grabber"></div>
+        <h2 class="greet">Hi <span id="greet-name"></span> 👋</h2>
+        <div class="loc-box">
+          <div class="loc-row">
+            <span class="dot green"></span>
+            <input id="pickup-input" placeholder="Pickup location" autocomplete="off" />
+          </div>
+          <div class="loc-divider"></div>
+          <div class="loc-row">
+            <span class="dot red"></span>
+            <input id="drop-input" placeholder="Where are you going?" autocomplete="off" />
+          </div>
+        </div>
+        <ul id="suggestions" class="suggestions"></ul>
+        <div id="quick-places" class="quick-places"></div>
+        <p class="hint small">Tip: tap the map to set your drop point.</p>
+      </div>
+
+      <!-- Rider: choose vehicle -->
+      <div id="sheet-select" class="sheet hidden">
+        <div class="grabber"></div>
+        <div class="sheet-head">
+          <button class="icon-btn small" id="btn-back-home">←</button>
+          <div>
+            <div class="route-summary" id="route-summary"></div>
+            <div class="route-meta" id="route-meta"></div>
+          </div>
+        </div>
+        <div id="vehicle-list" class="vehicle-list"></div>
+        <div class="pay-row">
+          <span>Pay via</span>
+          <div class="seg" id="pay-seg">
+            <button data-pay="Cash" class="on">💵 Cash</button>
+            <button data-pay="UPI">📱 UPI</button>
+            <button data-pay="Wallet">👛 Wallet</button>
+          </div>
+        </div>
+        <div class="coupon-row">
+          <input id="coupon" placeholder="Coupon code (try ZIP50)" />
+          <button id="btn-apply-coupon" class="btn ghost small">Apply</button>
+        </div>
+        <p id="coupon-msg" class="hint small"></p>
+        <button id="btn-book" class="btn primary">Book</button>
+      </div>
+
+      <!-- Rider: searching -->
+      <div id="sheet-search" class="sheet hidden">
+        <div class="searching">
+          <div class="pulse"><span>🛵</span></div>
+          <h3>Finding a captain near you…</h3>
+          <p class="hint">Matching with the nearest available rider</p>
+        </div>
+        <button id="btn-cancel-search" class="btn ghost">Cancel request</button>
+      </div>
+
+      <!-- Rider: captain assigned / on trip -->
+      <div id="sheet-ride" class="sheet hidden">
+        <div class="grabber"></div>
+        <div class="ride-status" id="ride-status">Captain is on the way</div>
+        <div class="eta-bar"><div id="eta-progress"></div></div>
+        <div class="captain-card">
+          <div class="avatar" id="cap-avatar">R</div>
+          <div class="cap-info">
+            <div class="cap-name" id="cap-name"></div>
+            <div class="cap-meta" id="cap-meta"></div>
+            <div class="plate" id="cap-plate"></div>
+          </div>
+          <div class="otp-tag" id="otp-tag">OTP<b id="ride-otp"></b></div>
+        </div>
+        <div class="ride-actions">
+          <button class="btn ghost small" id="btn-call">📞 Call</button>
+          <button class="btn ghost small" id="btn-share">🔗 Share trip</button>
+          <button class="btn ghost small danger" id="btn-sos">🚨 SOS</button>
+        </div>
+        <div class="fare-line"><span id="ride-fare-label">Fare</span><b id="ride-fare"></b></div>
+        <button id="btn-cancel-ride" class="btn link danger">Cancel ride</button>
+      </div>
+
+      <!-- Rider: complete -->
+      <div id="sheet-done" class="sheet hidden">
+        <h2 class="center">You've arrived! 🎉</h2>
+        <div class="receipt" id="receipt"></div>
+        <p class="center">Rate your captain</p>
+        <div class="stars" id="stars">
+          <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span><span data-v="4">★</span><span data-v="5">★</span>
+        </div>
+        <div class="tip-row" id="tip-row">
+          <span>Add a tip</span>
+          <button data-tip="0" class="on">₹0</button><button data-tip="10">₹10</button>
+          <button data-tip="20">₹20</button><button data-tip="30">₹30</button>
+        </div>
+        <button id="btn-done" class="btn primary">Done</button>
+      </div>
+
+      <!-- Captain mode -->
+      <div id="sheet-captain" class="sheet hidden">
+        <div class="grabber"></div>
+        <div class="cap-head">
+          <div>
+            <div class="small muted">Today's earnings</div>
+            <div class="earn" id="cap-earnings">₹0</div>
+            <div class="small muted" id="cap-trips">0 trips</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="online-toggle" />
+            <span class="slider"></span>
+            <span class="switch-label" id="online-label">Offline</span>
+          </label>
+        </div>
+        <div id="cap-status" class="cap-status">Go online to start receiving ride requests.</div>
+        <div id="cap-request" class="request-card hidden">
+          <div class="req-timer"><div id="req-timer-bar"></div></div>
+          <div class="req-title">New ride request · <b id="req-fare"></b></div>
+          <div class="req-route">
+            <div><span class="dot green"></span><span id="req-pickup"></span></div>
+            <div><span class="dot red"></span><span id="req-drop"></span></div>
+          </div>
+          <div class="small muted" id="req-meta"></div>
+          <div class="req-actions">
+            <button class="btn ghost" id="btn-decline">Decline</button>
+            <button class="btn primary" id="btn-accept">Accept</button>
+          </div>
+        </div>
+        <div id="cap-trip" class="hidden">
+          <div class="ride-status" id="cap-trip-status"></div>
+          <div class="eta-bar"><div id="cap-progress"></div></div>
+          <button class="btn primary" id="btn-cap-next"></button>
+        </div>
+      </div>
+
+      <!-- Drawer -->
+      <div id="drawer-backdrop" class="backdrop hidden"></div>
+      <nav id="drawer" class="drawer">
+        <div class="drawer-head">
+          <div class="avatar big" id="drawer-avatar">U</div>
+          <div>
+            <div class="cap-name" id="drawer-name"></div>
+            <div class="small muted" id="drawer-phone"></div>
+          </div>
+        </div>
+        <button class="drawer-item" data-open="history">🧾 My rides</button>
+        <button class="drawer-item" data-open="wallet">👛 Wallet <span class="badge" id="wallet-badge"></span></button>
+        <button class="drawer-item" data-open="safety">🛡️ Safety</button>
+        <button class="drawer-item" id="btn-switch-mode">🏍️ Switch to Captain mode</button>
+        <button class="drawer-item" id="btn-logout">🚪 Logout</button>
+      </nav>
+
+      <!-- Modal -->
+      <div id="modal" class="modal hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3 id="modal-title"></h3>
+            <button class="icon-btn small" id="modal-close">✕</button>
+          </div>
+          <div id="modal-body"></div>
+        </div>
+      </div>
+
+      <div id="toast" class="toast"></div>
+    </section>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
