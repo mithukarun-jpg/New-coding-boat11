@@ -75,7 +75,16 @@ input { font: inherit; }
 .center { text-align: center; }
 
 /* ---------- Map + topbar ---------- */
-#map { position: absolute; inset: 0; z-index: 0; background: #e8e6df; }
+/* Street-grid backdrop shows through wherever map tiles can't load. */
+#map {
+  position: absolute; inset: 0; z-index: 0;
+  background-color: #ebe8df;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 58px, #fff 58px 64px),
+    repeating-linear-gradient(90deg, transparent 0 82px, #fff 82px 88px),
+    repeating-linear-gradient(35deg, transparent 0 230px, #f6d77a 230px 240px);
+}
+#map.leaflet-container { background-color: #ebe8df; }
 .topbar { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; z-index: 500; }
 .mode-pill { background: var(--ink); color: var(--brand); padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; }
 
