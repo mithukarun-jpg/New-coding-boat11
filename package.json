@@ -1,0 +1,22 @@
+{
+  "name": "zipride",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZipRide bike taxi booking app (web + Android via Capacitor)",
+  "scripts": {
+    "vendor": "node scripts/vendor.js",
+    "serve": "npm run vendor && python3 -m http.server 8000 --directory www",
+    "sync": "npm run vendor && cap sync android",
+    "android": "npm run sync && cap open android",
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.2",
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}

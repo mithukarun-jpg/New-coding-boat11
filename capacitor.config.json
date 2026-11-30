@@ -1,0 +1,8 @@
+{
+  "appId": "com.zipride.app",
+  "appName": "ZipRide",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#ffd400"
+  }
+}

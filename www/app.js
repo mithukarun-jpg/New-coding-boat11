@@ -655,6 +655,21 @@
       location.reload();
     });
     $("#btn-locate").addEventListener("click", () => {
+      const onHome = state.mode === "rider" && !$("#sheet-home").classList.contains("hidden");
+      if (onHome && navigator.geolocation) {
+        toast("Finding your location…");
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const ll = [pos.coords.latitude, pos.coords.longitude];
+            const far = haversine(ll, D.city.center) > 40;
+            setPlace("pickup", { name: far ? "My current location" : nearestPlaceName(ll), lat: ll[0], lng: ll[1] });
+            if (far) toast("Demo places are in " + D.city.name + " — tap the map to set a drop point");
+          },
+          () => { toast("Location unavailable — turn on GPS and allow location access"); },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        );
+        return;
+      }
       const m = state.mode === "captain" ? layers.me.getLatLng() : state.pickup;
       if (m) centerOn([m.lat, m.lng]);
     });
@@ -665,9 +680,31 @@
     $("#btn-cap-next").addEventListener("click", capNext);
   }
 
+  // ---------------- Android back button (Capacitor) ----------------
+  function bindBackButton() {
+    const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (!App) return;
+    const visible = (id) => !$(id).classList.contains("hidden");
+    App.addListener("backButton", () => {
+      if (!$("#modal").classList.contains("hidden")) return closeModal();
+      if ($("#drawer").classList.contains("open")) return openDrawer(false);
+      if (!$("#screen-main").classList.contains("active")) {
+        if (visible("#login-step-otp")) return $("#btn-change-number").click();
+        return App.exitApp();
+      }
+      if (state.mode === "captain") return goHome();
+      if (visible("#sheet-select")) return goHome();
+      if (visible("#sheet-search")) return $("#btn-cancel-search").click();
+      if (visible("#sheet-ride")) return toast("Ride in progress — use Cancel ride to stop it");
+      if (visible("#sheet-done")) return completeAndSave();
+      App.exitApp();
+    });
+  }
+
   // ---------------- Boot ----------------
   initLogin();
   bind();
+  bindBackButton();
   if (!window.L) {
     document.body.insertAdjacentHTML("afterbegin", '<p style="color:#fff;padding:12px">Map library failed to load — check your internet connection.</p>');
   } else if (state.user) {
