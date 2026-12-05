@@ -1,0 +1,70 @@
+{
+  "meta": { "name": "kochi-carnival", "width": 1920, "height": 1080, "fps": 30, "duration": 25 },
+  "theme": { "accent": "#ffcc33", "accent2": "#e8443a" },
+  "map": {
+    "mode": "terrain",
+    "bounds": { "west": 76.222, "south": 9.945, "east": 76.278, "north": 9.988 },
+    "zoom": 14,
+    "exaggeration": 2,
+    "smooth": 2,
+    "style": "stylized",
+    "sky": ["#5d8fc9", "#dfe9f1"],
+    "outsideColor": "#8cc4dc",
+    "sun": { "azimuth": 235, "elevation": 35 }
+  },
+  "places": [
+    { "id": "overview", "lat": 9.9635, "lon": 76.2490 },
+    { "id": "vdg", "lat": 9.9684, "lon": 76.2421, "in": 4.6, "out": 10.2, "color": "#2f6fd6",
+      "label": { "name": "Vasco da Gama Square", "sub": "Flag hoisting · Dec 20", "icon": "🚩" } },
+    { "id": "mattancherry", "lat": 9.9580, "lon": 76.2595, "in": 9.9, "color": "#1f9d55",
+      "label": { "name": "Mattancherry", "sub": "Kolam & rangoli · Pandithan Temple", "icon": "🎨" } },
+    { "id": "parade", "lat": 9.9657, "lon": 76.2423, "in": 15.4, "color": "#e8443a",
+      "label": { "name": "Parade Ground", "sub": "Pappanji burning · midnight", "icon": "🔥", "side": "left" } }
+  ],
+  "camera": {
+    "defaults": { "fov": 35 },
+    "keys": [
+      { "t": 0,    "target": "overview",     "range": 9000, "heading": -20, "tilt": 30 },
+      { "t": 5,    "target": "vdg",          "range": 2600, "heading": 10,  "tilt": 60, "stop": true },
+      { "t": 10.4, "target": "mattancherry", "range": 2800, "heading": 55,  "tilt": 60, "stop": true },
+      { "t": 15.8, "target": "parade",       "range": 2300, "heading": 95,  "tilt": 62, "stop": true },
+      { "t": 25,   "target": "overview",     "range": 6500, "heading": 140, "tilt": 50 }
+    ]
+  },
+  "props": [
+    { "type": "flag",   "at": "vdg",          "size": 160, "in": 5.0, "offset": [-90, 30], "options": { "colors": ["#ffcc33", "#e8443a", "#2f6fd6"] } },
+    { "type": "flag",   "at": "vdg",          "size": 160, "in": 5.2, "offset": [90, 30],  "options": { "colors": ["#e8443a", "#ffffff", "#1f9d55"] } },
+    { "type": "tree",   "at": "mattancherry", "size": 170, "in": 10.3, "offset": [-110, 40] },
+    { "type": "gift",   "at": "mattancherry", "size": 90,  "in": 10.6, "offset": [100, 0], "heading": 30 },
+    { "type": "santa",  "at": "parade",       "size": 230, "in": 15.9, "offset": [0, 60], "heading": 275 },
+    { "type": "star",   "at": "parade",       "size": 110, "in": 16.4, "lift": 260, "spin": 70 }
+  ],
+  "routes": [
+    { "path": ["vdg", "mattancherry"],  "in": 7.6,  "dur": 2.6, "arc": 220, "width": 18, "color": "#ffcc33" },
+    { "path": ["mattancherry", "parade"], "in": 13.0, "dur": 2.6, "arc": 220, "width": 18, "color": "#ffcc33" }
+  ],
+  "cards": [
+    { "type": "title", "in": 0.2, "out": 3.6, "kicker": "Fort Kochi · Christmas & New Year", "text": "Cochin Carnival 2026", "sub": "Signature events, ending 1 January 2027" },
+
+    { "type": "date", "in": 4.2, "out": 9.6, "day": "20", "month": "DEC", "weekday": "Sunday", "label": "Carnival flag day" },
+    { "type": "schedule", "in": 5.4, "out": 9.4, "title": "Dec 20", "rows": [
+      { "time": "6:00 AM", "title": "Cycle road race", "venue": "Starts from Fort Kochi" },
+      { "time": "DAY", "title": "Carnival flag hoisting", "venue": "Vasco da Gama Square", "highlight": true }
+    ] },
+
+    { "type": "date", "in": 9.8, "out": 15.0, "day": "25", "month": "DEC", "weekday": "Friday", "label": "Christmas Day" },
+    { "type": "schedule", "in": 11.0, "out": 14.8, "title": "Dec 25", "rows": [
+      { "time": "DAY", "title": "Kolam & rangoli competitions", "venue": "Pandithan Temple, Mattancherry", "highlight": true }
+    ] },
+
+    { "type": "date", "in": 15.2, "out": 20.4, "day": "31", "month": "DEC", "weekday": "Thursday", "label": "New Year's Eve" },
+    { "type": "schedule", "in": 16.6, "out": 20.2, "title": "Dec 31", "rows": [
+      { "time": "MIDNIGHT", "title": "Burning of the Pappanji", "venue": "Parade Ground, Fort Kochi", "highlight": true }
+    ] },
+
+    { "type": "date", "in": 20.6, "out": 24.8, "day": "1", "month": "JAN", "weekday": "Friday", "label": "New Year's Day · 2027" },
+    { "type": "note", "in": 21.2, "out": 24.8, "pos": "right", "head": "New Year procession", "body": "The carnival closes with a grand procession through Fort Kochi." },
+
+    { "type": "source", "in": 0.5, "text": "SOURCES: Incredible India, Cochin Carnival listings · Confirm dates & times with organisers · Pins approximate · Elevation: AWS Terrain Tiles" }
+  ]
+}
