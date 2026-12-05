@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Map flyover</title>
+  <link rel="stylesheet" href="cards.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <img id="bg-frame" alt="">
+    <canvas id="gl"></canvas>
+    <div class="vignette"></div>
+    <div id="pins"></div>
+    <div id="cards"></div>
+  </div>
+  <script type="module" src="flyover.js"></script>
+</body>
+</html>

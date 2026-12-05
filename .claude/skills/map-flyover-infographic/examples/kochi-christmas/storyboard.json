@@ -1,0 +1,64 @@
+{
+  "meta": { "name": "kochi-christmas", "width": 1920, "height": 1080, "fps": 30, "duration": 20 },
+  "theme": { "accent": "#ffcc33", "accent2": "#e8443a" },
+  "map": {
+    "mode": "terrain",
+    "bounds": { "west": 76.18, "south": 9.92, "east": 76.36, "north": 10.06 },
+    "zoom": 13,
+    "exaggeration": 2,
+    "style": "stylized",
+    "palette": "natural",
+    "sky": ["#5d8fc9", "#dfe9f1"],
+    "outsideColor": "#8cc4dc",
+    "sun": { "azimuth": 235, "elevation": 35 }
+  },
+  "places": [
+    { "id": "city", "lat": 9.985, "lon": 76.265 },
+    { "id": "fortkochi", "lat": 9.9653, "lon": 76.2397, "in": 3.2, "color": "#e8443a",
+      "label": { "name": "Fort Kochi Beach", "sub": "Carol night · 6:00 PM", "icon": "🎄" } },
+    { "id": "marinedrive", "lat": 9.9816, "lon": 76.2766, "in": 8.6, "color": "#2f6fd6",
+      "label": { "name": "Marine Drive", "sub": "Main stage · 7:30 PM", "icon": "🎤" } },
+    { "id": "bolgatty", "lat": 9.9946, "lon": 76.2685, "in": 13.2, "color": "#1f9d55",
+      "label": { "name": "Bolgatty Island", "sub": "Fireworks · 11:45 PM", "icon": "🎆", "side": "left" } }
+  ],
+  "camera": {
+    "defaults": { "fov": 35 },
+    "keys": [
+      { "t": 0,  "target": "city",        "range": 30000, "heading": -25, "tilt": 25 },
+      { "t": 4.5,"target": "fortkochi",   "range": 6500,  "heading": 15,  "tilt": 58 },
+      { "t": 9.5,"target": "marinedrive", "range": 5500,  "heading": 50,  "tilt": 62 },
+      { "t": 14.5,"target": "bolgatty",   "range": 5000,  "heading": 95,  "tilt": 64 },
+      { "t": 20, "target": "city",        "range": 15000, "heading": 135, "tilt": 52 }
+    ]
+  },
+  "props": [
+    { "type": "tree",  "at": "fortkochi",   "size": 380, "in": 3.6, "offset": [-250, 120] },
+    { "type": "santa", "at": "fortkochi",   "size": 300, "in": 4.0, "offset": [220, -60], "heading": 200 },
+    { "type": "stage", "at": "marinedrive", "size": 330, "in": 8.9, "heading": 230 },
+    { "type": "flag",  "at": "marinedrive", "size": 260, "in": 9.3, "offset": [-420, 160], "options": { "colors": ["#e8443a", "#ffffff", "#1f9d55"] } },
+    { "type": "flag",  "at": "marinedrive", "size": 260, "in": 9.5, "offset": [420, 160], "options": { "colors": ["#ffcc33", "#e8443a"] } },
+    { "type": "gift",  "at": "bolgatty",    "size": 220, "in": 13.5, "offset": [-200, 0], "heading": 30 },
+    { "type": "star",  "at": "bolgatty",    "size": 260, "in": 13.8, "lift": 280, "spin": 60 }
+  ],
+  "routes": [
+    { "path": ["fortkochi", "marinedrive"], "in": 6.0, "dur": 3.0, "arc": 600, "width": 45, "color": "#ffcc33" },
+    { "path": ["marinedrive", "bolgatty"],  "in": 11.0, "dur": 2.5, "arc": 400, "width": 45, "color": "#ffcc33" }
+  ],
+  "cards": [
+    { "type": "title", "in": 0.2, "out": 3.2, "kicker": "Kochi · Christmas 2026", "text": "Festival Trail", "sub": "Three venues, two nights" },
+    { "type": "date", "in": 3.4, "out": 10.2, "day": "24", "month": "DEC", "weekday": "Thursday", "label": "Christmas Eve" },
+    { "type": "date", "in": 10.4, "out": 19.6, "day": "25", "month": "DEC", "weekday": "Friday", "label": "Christmas Day" },
+    { "type": "schedule", "in": 4.2, "out": 10.0, "title": "Dec 24 schedule", "rows": [
+      { "time": "6:00 PM", "title": "Carol night", "venue": "Fort Kochi Beach", "highlight": true },
+      { "time": "7:30 PM", "title": "Choir showcase", "venue": "Marine Drive stage" },
+      { "time": "9:00 PM", "title": "Midnight mass walk", "venue": "St. Francis Church" }
+    ] },
+    { "type": "schedule", "in": 10.8, "out": 19.4, "title": "Dec 25 schedule", "rows": [
+      { "time": "4:00 PM", "title": "Santa parade", "venue": "Marine Drive" },
+      { "time": "8:00 PM", "title": "Live band", "venue": "Marine Drive stage" },
+      { "time": "11:45 PM", "title": "Fireworks", "venue": "Bolgatty Island", "highlight": true }
+    ] },
+    { "type": "stat", "in": 15.5, "out": 19.4, "pos": "bl", "value": 40000, "suffix": "+", "label": "visitors expected (sample)" },
+    { "type": "source", "in": 0.5, "text": "SAMPLE DATA FOR DEMO · Elevation: AWS Terrain Tiles (Mapzen) · Event details illustrative" }
+  ]
+}

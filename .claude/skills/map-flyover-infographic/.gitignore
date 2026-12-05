@@ -1,0 +1,4 @@
+engine/vendor/
+.tile-cache/
+stills/
+*.mp4
