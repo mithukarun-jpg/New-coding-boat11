@@ -81,4 +81,4 @@ Swap the simulated parts for real services:
 
 ## Also in this repo
 
-- [`video-downloader/`](video-downloader/) — **GrabIt**, a website for downloading videos from YouTube, Vimeo, X, Instagram, TikTok and 1,800+ other sites.
+- [`anydown/`](anydown/) — **AnyDown**, a website for downloading videos from YouTube, Vimeo, X, Instagram, TikTok and 1,800+ other sites.

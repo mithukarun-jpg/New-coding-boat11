@@ -1,4 +1,4 @@
-# GrabIt — video downloader website
+# AnyDown — video downloader website
 
 Paste a link from (almost) any website, pick a quality, and download the video as MP4 or the audio as MP3.
 
@@ -14,7 +14,7 @@ You need **Python 3.9+** and **FFmpeg** (FFmpeg merges HD video with audio and m
 #    Windows: winget install ffmpeg     macOS: brew install ffmpeg     Ubuntu: sudo apt install ffmpeg
 
 # 2. Install the Python packages
-cd video-downloader
+cd anydown
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -39,10 +39,10 @@ pip install -U yt-dlp
 |---|---|---|
 | `PORT` | `5000` | Port to listen on |
 | `HOST` | `127.0.0.1` | Use `0.0.0.0` to open it to other devices on your network (e.g. your phone) |
-| `GRABIT_DOWNLOAD_DIR` | system temp folder | Where files are stored while you download them |
-| `GRABIT_JOB_TTL` | `3600` | Seconds before finished files are deleted from the server |
-| `GRABIT_MAX_JOBS` | `3` | How many downloads run at the same time |
-| `GRABIT_SYSTEM_CA` | off | Set to `1` to use the system's certificates (needed behind HTTPS-inspecting proxies) |
+| `ANYDOWN_DOWNLOAD_DIR` | system temp folder | Where files are stored while you download them |
+| `ANYDOWN_JOB_TTL` | `3600` | Seconds before finished files are deleted from the server |
+| `ANYDOWN_MAX_JOBS` | `3` | How many downloads run at the same time |
+| `ANYDOWN_SYSTEM_CA` | off | Set to `1` to use the system's certificates (needed behind HTTPS-inspecting proxies) |
 
 ## How it works
 

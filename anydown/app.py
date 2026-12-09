@@ -1,4 +1,4 @@
-"""GrabIt - a small web app that downloads videos from (almost) any website.
+"""AnyDown - a small web app that downloads videos from (almost) any website.
 
 The heavy lifting is done by yt-dlp, which understands 1,800+ sites
 (YouTube, Vimeo, X/Twitter, Instagram, TikTok, Facebook, Reddit, Twitch clips,
@@ -23,11 +23,11 @@ from flask import Flask, abort, jsonify, request, send_file, send_from_directory
 import yt_dlp
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DOWNLOAD_ROOT = os.environ.get("GRABIT_DOWNLOAD_DIR") or os.path.join(
-    tempfile.gettempdir(), "grabit-downloads"
+DOWNLOAD_ROOT = os.environ.get("ANYDOWN_DOWNLOAD_DIR") or os.path.join(
+    tempfile.gettempdir(), "anydown-downloads"
 )
-JOB_TTL_SECONDS = int(os.environ.get("GRABIT_JOB_TTL", 3600))  # files kept 1 hour
-MAX_CONCURRENT_JOBS = int(os.environ.get("GRABIT_MAX_JOBS", 3))
+JOB_TTL_SECONDS = int(os.environ.get("ANYDOWN_JOB_TTL", 3600))  # files kept 1 hour
+MAX_CONCURRENT_JOBS = int(os.environ.get("ANYDOWN_MAX_JOBS", 3))
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
 os.makedirs(DOWNLOAD_ROOT, exist_ok=True)
@@ -82,7 +82,7 @@ def base_opts():
         "socket_timeout": 30,
         "retries": 3,
     }
-    if os.environ.get("GRABIT_SYSTEM_CA") == "1":
+    if os.environ.get("ANYDOWN_SYSTEM_CA") == "1":
         # Trust the system certificate store (and SSL_CERT_FILE) instead of
         # yt-dlp's bundled one - needed behind HTTPS-inspecting proxies.
         opts["compat_opts"] = {"no-certifi"}
@@ -311,5 +311,5 @@ def health():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    print(f"GrabIt running on http://localhost:{port}  (ffmpeg: {'yes' if HAS_FFMPEG else 'no'})")
+    print(f"AnyDown running on http://localhost:{port}  (ffmpeg: {'yes' if HAS_FFMPEG else 'no'})")
     app.run(host=os.environ.get("HOST", "127.0.0.1"), port=port, threaded=True)
