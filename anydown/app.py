@@ -8,6 +8,7 @@ and to convert audio to MP3.
 Run:  python app.py   then open http://localhost:5000
 """
 
+import hmac
 import ipaddress
 import os
 import re
@@ -19,7 +20,7 @@ import time
 import uuid
 from urllib.parse import urlparse
 
-from flask import Flask, abort, jsonify, request, send_file, send_from_directory
+from flask import Flask, Response, abort, jsonify, request, send_file, send_from_directory
 import yt_dlp
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +29,7 @@ DOWNLOAD_ROOT = os.environ.get("ANYDOWN_DOWNLOAD_DIR") or os.path.join(
 )
 JOB_TTL_SECONDS = int(os.environ.get("ANYDOWN_JOB_TTL", 3600))  # files kept 1 hour
 MAX_CONCURRENT_JOBS = int(os.environ.get("ANYDOWN_MAX_JOBS", 3))
+PASSWORD = os.environ.get("ANYDOWN_PASSWORD", "")  # set this when the site is public
 HAS_FFMPEG = shutil.which("ffmpeg") is not None
 
 os.makedirs(DOWNLOAD_ROOT, exist_ok=True)
@@ -223,6 +225,21 @@ threading.Thread(target=sweeper, daemon=True).start()
 
 
 # ---------------------------------------------------------------- routes
+
+@app.before_request
+def require_password():
+    """When ANYDOWN_PASSWORD is set, the browser asks for it before showing the
+    site (any username works). The health check stays open for the host."""
+    if not PASSWORD or request.path == "/api/health":
+        return None
+    auth = request.authorization
+    given = (auth.password or "") if auth else ""
+    if hmac.compare_digest(given.encode(), PASSWORD.encode()):
+        return None
+    return Response(
+        "Password required.", 401, {"WWW-Authenticate": 'Basic realm="AnyDown"'}
+    )
+
 
 @app.get("/")
 def index():

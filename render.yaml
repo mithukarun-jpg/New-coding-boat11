@@ -1,0 +1,13 @@
+# Render Blueprint for AnyDown: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: anydown
+    runtime: docker
+    plan: free
+    rootDir: anydown
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: ANYDOWN_PASSWORD
+        sync: false   # Render asks you to type it when you deploy

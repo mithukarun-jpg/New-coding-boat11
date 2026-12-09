@@ -25,6 +25,28 @@ python app.py
 
 Open **http://localhost:5000**, paste a link, click **Fetch**, choose a quality and click **Download**.
 
+## Put it online (free public link with Render)
+
+This gives you a link like `https://anydown-xxxx.onrender.com` that works from any phone or computer.
+
+1. Go to **https://dashboard.render.com** and sign up with your **GitHub** account.
+2. Click **New +** → **Blueprint**.
+3. Connect the **New-coding-boat11** repository (allow Render access to it when GitHub asks).
+4. Pick the branch that has AnyDown (`claude/dreamy-goodall-9phrnx`, or `main` once it's merged).
+   Render finds `render.yaml` and shows a service called **anydown**.
+5. It asks for **ANYDOWN_PASSWORD**: type a password only you know. Click **Apply** / **Deploy**.
+6. Wait about 5 minutes for the first build. Your link appears at the top of the **anydown** service page.
+7. Open the link. Your browser asks for a username and password: type anything as the username and your password.
+
+Good to know:
+
+- **Free servers fall asleep** after ~15 minutes without visitors; the next visit takes ~30–60 seconds to wake up.
+- **YouTube often blocks cloud servers**, so YouTube links may fail online while most other sites work.
+  YouTube works best when you run AnyDown on your own computer.
+- **Updating yt-dlp:** in Render, open the service → **Manual Deploy** → **Clear build cache & deploy**.
+  That reinstalls the newest yt-dlp, which fixes most "site stopped working" problems.
+- Keep the password set. Without it, anyone who finds the link can use your server.
+
 ## Keep it working
 
 Video sites change often. If a site stops working, update yt-dlp first:
@@ -37,6 +59,7 @@ pip install -U yt-dlp
 
 | Variable | Default | What it does |
 |---|---|---|
+| `ANYDOWN_PASSWORD` | none | If set, the site asks for this password (any username) |
 | `PORT` | `5000` | Port to listen on |
 | `HOST` | `127.0.0.1` | Use `0.0.0.0` to open it to other devices on your network (e.g. your phone) |
 | `ANYDOWN_DOWNLOAD_DIR` | system temp folder | Where files are stored while you download them |
