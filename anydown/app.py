@@ -53,7 +53,10 @@ def validate_url(raw):
     url = (raw or "").strip()
     if not url:
         raise BadURL("Paste a video link first.")
-    if not re.match(r"^https?://", url, re.I):
+    if re.match(r"^[a-z][a-z0-9+.-]*://", url, re.I):
+        if not re.match(r"^https?://", url, re.I):
+            raise BadURL("Only http:// and https:// links are supported.")
+    else:
         url = "https://" + url
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
@@ -92,7 +95,16 @@ def base_opts():
 def friendly_error(exc):
     msg = re.sub(r"\x1b\[[0-9;]*m", "", str(exc))
     msg = re.sub(r"^ERROR:\s*", "", msg)
+    msg = re.sub(r"^\[[\w:]+\]\s*[^:]*:\s*", "", msg)   # "[generic] id: " prefix
+    msg = re.sub(r"\s*\(caused by .*$", "", msg, flags=re.S)
+    msg = re.sub(r";?\s*please report this issue.*$", "", msg, flags=re.S | re.I)
     low = msg.lower()
+    if "http error 404" in low:
+        return "That link is broken (page not found). Check the link."
+    if "http error 403" in low or "http error 401" in low:
+        return "The website refused the download (access denied)."
+    if "http error 429" in low:
+        return "The website is limiting requests. Wait a few minutes and try again."
     if "unsupported url" in low:
         return "This site isn't supported, or no video was found on that page."
     if "private" in low or "login" in low or "sign in" in low:
