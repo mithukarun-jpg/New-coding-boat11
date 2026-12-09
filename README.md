@@ -78,3 +78,7 @@ Swap the simulated parts for real services:
 - Matching and live location: a backend (Node or Go) with WebSockets and geo-indexing (Redis GEO / PostGIS)
 - Payments: a UPI or card payment gateway
 - Play Store: create a signing key and build a release bundle (`./gradlew bundleRelease`)
+
+## Also in this repo
+
+- [`video-downloader/`](video-downloader/) — **GrabIt**, a website for downloading videos from YouTube, Vimeo, X, Instagram, TikTok and 1,800+ other sites.

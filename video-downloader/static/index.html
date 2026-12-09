@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GrabIt — Video Downloader</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⬇️</text></svg>">
+<style>
+  :root {
+    --bg: #0e1016; --panel: #171a23; --panel2: #1f2330; --line: #2b3040;
+    --text: #e9ecf3; --muted: #9098ad; --accent: #5b8cff; --accent2: #8a5bff;
+    --ok: #34c77b; --err: #ff5d6c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text); background: radial-gradient(1200px 600px at 50% -200px, #1d2550 0%, var(--bg) 60%);
+    display: flex; flex-direction: column; align-items: center; padding: 48px 16px;
+  }
+  header { text-align: center; margin-bottom: 28px; }
+  .logo { font-size: 40px; font-weight: 800; letter-spacing: -1px; margin: 0;
+    background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { color: var(--muted); margin: 6px 0 0; }
+  main { width: 100%; max-width: 720px; }
+  form { display: flex; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+  input[type=url] { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text); font-size: 16px; padding: 12px; }
+  button { border: 0; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; padding: 12px 18px; transition: filter .15s, opacity .15s; }
+  button:hover { filter: brightness(1.1); }
+  button:disabled { opacity: .5; cursor: default; }
+  .ghost { background: var(--panel2); color: var(--text); }
+  .primary { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; }
+  .msg { margin-top: 14px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .msg.err { display: block; background: #3a1820; color: #ffc4ca; border: 1px solid #5e2530; }
+  .card { display: none; margin-top: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .card.show { display: block; }
+  .media { display: flex; gap: 16px; padding: 16px; }
+  .thumb { width: 200px; aspect-ratio: 16/9; flex: none; border-radius: 10px; background: var(--panel2) center/cover no-repeat; position: relative; }
+  .thumb.empty::before { content: "▶"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: #4a5270; }
+  .thumb span { position: absolute; right: 6px; bottom: 6px; background: #000c; font-size: 12px; padding: 2px 6px; border-radius: 6px; }
+  .meta { min-width: 0; }
+  .meta h2 { font-size: 18px; margin: 0 0 6px; line-height: 1.3; overflow-wrap: anywhere; }
+  .meta .sub { color: var(--muted); font-size: 14px; }
+  .opts { padding: 0 16px 16px; }
+  .opts h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 8px 14px; font-weight: 500; }
+  .chip.on { border-color: var(--accent); background: #22305a; }
+  .actions { padding: 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .actions .primary { padding: 14px 26px; }
+  .bar { flex: 1; min-width: 180px; display: none; }
+  .bar.show { display: block; }
+  .track { height: 8px; background: var(--panel2); border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .3s; }
+  .fill.indet { width: 35% !important; animation: slide 1.2s infinite ease-in-out; }
+  @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+  .stat { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .done { color: var(--ok); }
+  .spinner { width: 16px; height: 16px; border: 2px solid #fff6; border-top-color: #fff; border-radius: 50%; display: inline-block; vertical-align: -3px; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sites { margin-top: 32px; text-align: center; color: var(--muted); font-size: 14px; }
+  .sites b { color: var(--text); font-weight: 500; }
+  footer { margin-top: auto; padding-top: 40px; color: #6b7287; font-size: 12px; text-align: center; max-width: 620px; }
+  @media (max-width: 560px) {
+    .media { flex-direction: column; }
+    .thumb { width: 100%; }
+    form { flex-wrap: wrap; }
+    form input { flex-basis: 100%; }
+    form button { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="logo">GrabIt</h1>
+  <p>Paste a link. Pick a quality. Download the video.</p>
+</header>
+
+<main>
+  <form id="form" autocomplete="off">
+    <input id="url" type="url" placeholder="https://… paste a video link" required>
+    <button type="button" class="ghost" id="paste">Paste</button>
+    <button type="submit" class="primary" id="go">Fetch</button>
+  </form>
+  <div id="msg" class="msg"></div>
+
+  <section id="card" class="card" aria-live="polite">
+    <div class="media">
+      <div class="thumb" id="thumb"><span id="dur"></span></div>
+      <div class="meta">
+        <h2 id="title"></h2>
+        <div class="sub" id="sub"></div>
+      </div>
+    </div>
+    <div class="opts">
+      <h3>Quality</h3>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="dl">Download</button>
+      <div class="bar" id="bar">
+        <div class="track"><div class="fill" id="fill"></div></div>
+        <div class="stat" id="stat"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sites">
+    Works with <b>YouTube</b>, <b>Vimeo</b>, <b>X / Twitter</b>, <b>Instagram</b>, <b>TikTok</b>,
+    <b>Facebook</b>, <b>Reddit</b>, <b>Dailymotion</b>, <b>Twitch clips</b>, direct <b>.mp4</b> links
+    and 1,800+ other sites.
+  </div>
+</main>
+
+<footer>
+  Only download videos you own or have permission to save. Respect copyright and each site's terms of service.
+  DRM-protected streams (Netflix, Prime Video, Disney+ …) are not supported.
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let current = null, quality = "best", polling = null;
+
+function showError(text) { const m = $("msg"); m.textContent = text; m.className = "msg err"; }
+function clearError() { $("msg").className = "msg"; }
+
+function fmtTime(s) {
+  if (!s && s !== 0) return "";
+  s = Math.round(s);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+}
+function fmtBytes(b) {
+  if (!b) return "";
+  const u = ["B", "KB", "MB", "GB"]; let i = 0;
+  while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+  return b.toFixed(i ? 1 : 0) + " " + u[i];
+}
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  const data = await r.json().catch(() => ({ error: "Server error (" + r.status + ")" }));
+  if (!r.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+$("paste").onclick = async () => {
+  try { $("url").value = (await navigator.clipboard.readText()).trim(); $("url").focus(); }
+  catch { $("url").focus(); }
+};
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  clearError(); stopPolling();
+  $("card").classList.remove("show");
+  const go = $("go");
+  go.disabled = true; go.innerHTML = '<span class="spinner"></span>';
+  try {
+    current = await api("/api/info", { url: $("url").value });
+    render(current);
+  } catch (err) { showError(err.message); }
+  finally { go.disabled = false; go.textContent = "Fetch"; }
+};
+
+function render(info) {
+  $("title").textContent = info.title;
+  $("sub").textContent = [info.uploader, info.site, info.max_height && info.max_height + "p max"].filter(Boolean).join(" · ");
+  $("thumb").style.backgroundImage = info.thumbnail ? `url("${info.thumbnail.replace(/"/g, "%22")}")` : "";
+  $("thumb").classList.toggle("empty", !info.thumbnail);
+  $("dur").textContent = fmtTime(info.duration);
+  $("dur").style.display = info.duration ? "" : "none";
+  const chips = $("chips"); chips.innerHTML = "";
+  quality = "best";
+  for (const o of info.options) {
+    const b = document.createElement("button");
+    b.className = "chip" + (o.id === quality ? " on" : "");
+    b.textContent = o.label;
+    b.onclick = () => { quality = o.id; [...chips.children].forEach(c => c.classList.toggle("on", c === b)); };
+    chips.appendChild(b);
+  }
+  $("bar").classList.remove("show");
+  $("dl").disabled = false; $("dl").textContent = "Download";
+  $("card").classList.add("show");
+}
+
+$("dl").onclick = async () => {
+  if (!current) return;
+  clearError();
+  const dl = $("dl");
+  dl.disabled = true; dl.innerHTML = '<span class="spinner"></span> Working…';
+  setProgress(null, "Starting…");
+  $("bar").classList.add("show");
+  try {
+    const { job } = await api("/api/download", { url: current.url, quality });
+    poll(job);
+  } catch (err) { fail(err.message); }
+};
+
+function setProgress(pct, text, ok) {
+  const f = $("fill");
+  f.classList.toggle("indet", pct == null);
+  if (pct != null) f.style.width = pct + "%";
+  $("stat").textContent = text;
+  $("stat").className = "stat" + (ok ? " done" : "");
+}
+
+function stopPolling() { if (polling) clearTimeout(polling); polling = null; }
+
+function poll(job) {
+  const tick = async () => {
+    let j;
+    try { j = await api("/api/progress/" + job); }
+    catch (err) { return fail(err.message); }
+    if (j.status === "downloading") {
+      const parts = [];
+      if (j.percent != null) parts.push(j.percent.toFixed(1) + "%");
+      if (j.downloaded) parts.push(fmtBytes(j.downloaded) + (j.total ? " / " + fmtBytes(j.total) : ""));
+      if (j.speed) parts.push(fmtBytes(j.speed) + "/s");
+      if (j.eta) parts.push(fmtTime(j.eta) + " left");
+      setProgress(j.percent, "Downloading · " + parts.join(" · "));
+    } else if (j.status === "processing") {
+      setProgress(null, "Merging and converting…");
+    } else if (j.status === "queued" || j.status === "starting") {
+      setProgress(null, j.status === "queued" ? "Waiting in queue…" : "Starting…");
+    } else if (j.status === "done") {
+      setProgress(100, `Done · ${j.filename} (${fmtBytes(j.size)}) — your download has started.`, true);
+      const a = document.createElement("a");
+      a.href = "/api/file/" + job; a.download = j.filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      $("dl").disabled = false; $("dl").textContent = "Download again";
+      return;
+    } else if (j.status === "error") {
+      return fail(j.error);
+    }
+    polling = setTimeout(tick, 700);
+  };
+  tick();
+}
+
+function fail(text) {
+  stopPolling();
+  showError(text);
+  $("bar").classList.remove("show");
+  $("dl").disabled = false; $("dl").textContent = "Try again";
+}
+</script>
+</body>
+</html>
